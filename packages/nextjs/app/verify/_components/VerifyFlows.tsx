@@ -1,29 +1,40 @@
 "use client";
 
 import { useState } from "react";
+import { AuthorizeAgentFlow } from "./AuthorizeAgentFlow";
 import { IdentityCheckFlow } from "./IdentityCheckFlow";
 import { SelfieCheckFlow } from "./SelfieCheckFlow";
 import { WorldIdFlow } from "./WorldIdFlow";
-import type { VerificationDraft } from "./worldClient";
+import type { VerificationDraft, WorldCheckPayload } from "./worldClient";
+import type { Entity } from "~~/types/ognef";
 
 const TABS = [
   { id: "world-id", label: "World ID proof" },
+  { id: "authorize-agent", label: "Authorize an agent" },
   { id: "selfie", label: "Selfie Check" },
   { id: "identity", label: "Identity Check" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
-/** The three sibling primitives. Each writes evidence; none of them grants authority. */
+/** Four primitives over one RP. Each writes evidence; only one of them mints authority. */
 export const VerifyFlows = ({
   disabled,
+  entityId,
+  subjectName,
+  agents,
   onComplete,
+  onAuthorized,
 }: {
   disabled: boolean;
-  onComplete: (draft: VerificationDraft) => void;
+  entityId?: string;
+  subjectName: string;
+  agents: Entity[];
+  onComplete: (draft: VerificationDraft, payload: WorldCheckPayload) => void;
+  onAuthorized: (input: { draft: VerificationDraft; payload: WorldCheckPayload; agentId: string }) => void;
 }) => {
   const [tab, setTab] = useState<TabId>("world-id");
-  const flowProps = { disabled, onComplete };
+  const flowProps = { disabled, entityId, onComplete };
 
   return (
     <div className="space-y-4">
@@ -47,6 +58,15 @@ export const VerifyFlows = ({
       )}
 
       {tab === "world-id" && <WorldIdFlow {...flowProps} />}
+      {tab === "authorize-agent" && (
+        <AuthorizeAgentFlow
+          disabled={disabled}
+          humanId={entityId}
+          humanName={subjectName}
+          agents={agents}
+          onAuthorized={onAuthorized}
+        />
+      )}
       {tab === "selfie" && <SelfieCheckFlow {...flowProps} />}
       {tab === "identity" && <IdentityCheckFlow {...flowProps} />}
     </div>

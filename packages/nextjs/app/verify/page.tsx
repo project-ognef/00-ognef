@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { SubjectPicker } from "./_components/SubjectPicker";
 import { VerificationHistory } from "./_components/VerificationHistory";
 import { VerifyFlows } from "./_components/VerifyFlows";
-import type { VerificationDraft } from "./_components/worldClient";
+import { WorldHealthBanner } from "./_components/WorldHealthBanner";
+import type { VerificationDraft, WorldCheckPayload } from "./_components/worldClient";
+import { buildAgentMandate } from "./_lib/mintMandate";
 import type { NextPage } from "next";
 import { PageHeader } from "~~/components/ognef/PageHeader";
 import { useOgnefStore } from "~~/services/ognef/projectionStore";
@@ -17,6 +19,8 @@ const Verify: NextPage = () => {
   const entities = useOgnefStore(state => state.entities);
   const verifications = useOgnefStore(state => state.verifications);
   const addVerification = useOgnefStore(state => state.addVerification);
+  const addCapabilityToken = useOgnefStore(state => state.addCapabilityToken);
+  const linkEntities = useOgnefStore(state => state.linkEntities);
   const setEntityTrust = useOgnefStore(state => state.setEntityTrust);
   const seed = useOgnefStore(state => state.seed);
 
@@ -24,14 +28,42 @@ const Verify: NextPage = () => {
   useEffect(() => setMounted(true), []);
 
   const subject = entities.find(entity => entity.id === subjectId);
+  const agents = entities.filter(entity => entity.kind === "agent" || entity.kind === "robot");
 
-  const handleComplete = (draft: VerificationDraft) => {
+  const record = (draft: VerificationDraft, payload: WorldCheckPayload) => {
     if (!subject) return;
     addVerification({ ...draft, entityId: subject.id });
-    // Evidence elevates an observed node; it never overrides an existing
-    // mandate, and it never resurrects a revoked one.
-    if (subject.trust === "observed") setEntityTrust(subject.id, "verified");
-    notification.success(`Recorded. Disclosed: ${draft.minimizedDisclosure.join(", ")} — nothing else.`);
+    // Evidence elevates an observed node; it never overrides an existing mandate, and it
+    // never resurrects a revoked one. A simulated run elevates nothing.
+    if (payload.verified && subject.trust === "observed") setEntityTrust(subject.id, "verified");
+  };
+
+  const handleComplete = (draft: VerificationDraft, payload: WorldCheckPayload) => {
+    record(draft, payload);
+    if (payload.verified) {
+      notification.success(`Verified. Disclosed: ${draft.minimizedDisclosure.join(", ")} — nothing else.`);
+    } else {
+      notification.warning("Recorded as simulated. No proof was checked, so the node did not move.");
+    }
+  };
+
+  const handleAuthorized = (input: { draft: VerificationDraft; payload: WorldCheckPayload; agentId: string }) => {
+    record(input.draft, input.payload);
+    if (!subject || !input.payload.verified) {
+      notification.warning("No mandate minted: an agent's authority may only derive from a checked human proof.");
+      return;
+    }
+
+    linkEntities({ srcId: subject.id, dstId: input.agentId, kind: "delegates", label: "authorizes · World ID" });
+    addCapabilityToken(
+      buildAgentMandate({
+        agentEntityId: input.agentId,
+        humanEntityId: subject.id,
+        nullifierHash: input.payload.nullifierHash,
+      }),
+    );
+    setEntityTrust(input.agentId, "authorized");
+    notification.success("Mandate minted. The agent is authorized for one hour, rooted in that human proof.");
   };
 
   return (
@@ -39,7 +71,7 @@ const Verify: NextPage = () => {
       <PageHeader
         eyebrow="World identity"
         title="Verify"
-        description="Three sibling primitives that move a node from observed to verified without oversharing. Every check states what it asks for, what it never asks for, and why."
+        description="Four primitives over one World ID relying party. Each states what it asks for, what it never asks for, and why — and only a proof World actually checked is allowed to change anything."
       />
 
       {!mounted ? (
@@ -49,8 +81,16 @@ const Verify: NextPage = () => {
         </div>
       ) : (
         <>
+          <WorldHealthBanner />
           <SubjectPicker entities={entities} value={subjectId} onChange={setSubjectId} onSeed={seed} />
-          <VerifyFlows disabled={!subject} onComplete={handleComplete} />
+          <VerifyFlows
+            disabled={!subject}
+            entityId={subject?.id}
+            subjectName={subject?.name ?? "Human"}
+            agents={agents}
+            onComplete={handleComplete}
+            onAuthorized={handleAuthorized}
+          />
           <section className="space-y-3">
             <h2 className="font-display text-lg font-semibold">Evidence log</h2>
             <VerificationHistory verifications={verifications} entities={entities} />
