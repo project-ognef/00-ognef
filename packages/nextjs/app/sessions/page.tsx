@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { InferenceForm } from "./_components/InferenceForm";
+import { OgStatusStrip } from "./_components/OgStatusStrip";
 import { SessionCard } from "./_components/SessionCard";
 import type { NextPage } from "next";
 import { PageHeader } from "~~/components/ognef/PageHeader";
@@ -34,15 +35,16 @@ const Sessions: NextPage = () => {
     <div className="grid-bg min-h-screen">
       <div className="mx-auto max-w-5xl space-y-6 p-6">
         <PageHeader
-          eyebrow="0G Compute"
+          eyebrow="0G Private Computer"
           title="Inference Sessions"
-          description="Every run is content-addressed: a model hash over the model reference and an artifact hash over model, prompt and output. Those digests are what a later dispute is argued from — the output itself is never authority."
+          description="Runs go to a TEE-attested model on 0G with fallbacks disabled, and every run is content-addressed: a model hash over the model reference and an artifact hash over model, prompt and output. Those digests are what a later dispute is argued from — the output itself is never authority."
         />
 
         {!mounted ? (
           <SessionsSkeleton />
         ) : (
           <>
+            <OgStatusStrip />
             <InferenceForm agents={agents} />
             <div className="space-y-4">
               {sessions.map(session => (
