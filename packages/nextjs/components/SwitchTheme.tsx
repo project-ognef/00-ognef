@@ -8,14 +8,15 @@ export const SwitchTheme = ({ className }: { className?: string }) => {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  const isDarkMode = resolvedTheme === "dark";
+  // "ognef" is the dark-side theme; see styles/globals.css.
+  const isDarkMode = resolvedTheme === "ognef";
 
   const handleToggle = () => {
     if (isDarkMode) {
       setTheme("light");
       return;
     }
-    setTheme("dark");
+    setTheme("ognef");
   };
 
   useEffect(() => {
