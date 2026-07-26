@@ -25,6 +25,10 @@ gnosis = "https://rpc.gnosischain.com"
 chiado = "https://rpc.chiadochain.net"
 base = "https://mainnet.base.org"
 baseSepolia = "https://sepolia.base.org"
+# Ognef cross-chain mandate cron: Hedera testnet (chainId 296) is the Axelar source chain
+# (axelarId "hedera"), Base Sepolia (axelarId "base-sepolia") is the destination.
+hederaTestnet = "https://testnet.hashio.io/api"
+hederaMainnet = "https://mainnet.hashio.io/api"
 scrollSepolia = "https://sepolia-rpc.scroll.io"
 scroll = "https://rpc.scroll.io"
 pgn = "https://rpc.publicgoods.network"
