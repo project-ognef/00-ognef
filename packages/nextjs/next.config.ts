@@ -17,6 +17,9 @@ const x402OptionalPeers = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
+  // Emits .next/standalone so the Azure Container Apps image ships a self-contained
+  // server instead of the whole workspace. See ../../Dockerfile.
+  output: "standalone",
   typescript: {
     ignoreBuildErrors: process.env.NEXT_PUBLIC_IGNORE_BUILD_ERROR === "true",
   },
