@@ -5,7 +5,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { hardhat } from "viem/chains";
-import { Bars3Icon, BugAntIcon } from "@heroicons/react/24/outline";
+import {
+  BanknotesIcon,
+  Bars3Icon,
+  BookOpenIcon,
+  BugAntIcon,
+  CpuChipIcon,
+  IdentificationIcon,
+  ShareIcon,
+  ShieldCheckIcon,
+  WifiIcon,
+} from "@heroicons/react/24/outline";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useOutsideClick, useTargetNetwork } from "~~/hooks/scaffold-eth";
 
@@ -17,8 +27,39 @@ type HeaderMenuLink = {
 
 export const menuLinks: HeaderMenuLink[] = [
   {
-    label: "Home",
-    href: "/",
+    label: "Atlas",
+    href: "/atlas",
+    icon: <ShareIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Scan",
+    href: "/scan",
+    icon: <WifiIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Verify",
+    href: "/verify",
+    icon: <ShieldCheckIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Passports",
+    href: "/passports",
+    icon: <IdentificationIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Sessions",
+    href: "/sessions",
+    icon: <CpuChipIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Payments",
+    href: "/payments",
+    icon: <BanknotesIcon className="h-4 w-4" />,
+  },
+  {
+    label: "Docs",
+    href: "/docs",
+    icon: <BookOpenIcon className="h-4 w-4" />,
   },
   {
     label: "Debug Contracts",
