@@ -5,12 +5,100 @@
 @theme {
   --shadow-center: 0 0 12px -2px rgb(0 0 0 / 0.05);
   --animate-pulse-fast: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  /*
+    Ognef tokens. These sit alongside daisyUI's palette rather than replacing
+    it: daisyUI owns --color-primary/secondary/accent/base-* per theme, and
+    everything below is either an alias onto those or a token daisyUI has no
+    concept of (trust states, graph node kinds, panel surfaces).
+  */
+  --color-background: var(--color-base-100);
+  --color-foreground: var(--color-base-content);
+  --color-surface: var(--color-base-200);
+  --color-surface-2: var(--color-base-300);
+  --color-panel: var(--color-base-200);
+  --color-card: var(--color-base-200);
+  --color-card-foreground: var(--color-base-content);
+  --color-popover: var(--color-base-300);
+  --color-popover-foreground: var(--color-base-content);
+
+  /* shadcn-style `-foreground` aliases so ported markup keeps working. */
+  --color-primary-foreground: var(--color-primary-content);
+  --color-secondary-foreground: var(--color-secondary-content);
+  --color-accent-foreground: var(--color-accent-content);
+  --color-destructive: var(--color-error);
+  --color-destructive-foreground: oklch(0.99 0.005 260);
+
+  --color-muted: oklch(0.24 0.02 280);
+  --color-muted-foreground: oklch(0.72 0.02 270);
+  --color-border: oklch(0.28 0.02 280);
+  --color-input: oklch(0.24 0.02 280);
+  --color-ring: var(--color-primary);
+
+  /* Trust progression: observed -> verified -> authorized, plus revoked. */
+  --color-trust-observed: oklch(0.68 0.03 270);
+  --color-trust-verified: oklch(0.78 0.18 210);
+  --color-trust-authorized: oklch(0.75 0.17 155);
+  --color-trust-revoked: oklch(0.65 0.24 25);
+
+  /* One color per entity kind, used by both the graph canvas and the DOM. */
+  --color-node-human: oklch(0.78 0.18 210);
+  --color-node-agent: oklch(0.66 0.22 295);
+  --color-node-robot: oklch(0.74 0.2 350);
+  --color-node-device: oklch(0.82 0.17 80);
+  --color-node-sensor: oklch(0.75 0.17 155);
+  --color-node-org: oklch(0.7 0.12 30);
+  --color-node-network: oklch(0.6 0.05 260);
+  --color-node-service: oklch(0.72 0.15 130);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --shadow-glow-primary: 0 0 24px oklch(0.66 0.22 295 / 0.35);
+  --shadow-glow-cyan: 0 0 24px oklch(0.78 0.18 210 / 0.35);
+  --shadow-panel: 0 20px 60px -20px oklch(0 0 0 / 0.6), 0 1px 0 oklch(1 0 0 / 0.03) inset;
 }
 
 @plugin "daisyui" {
   themes:
+    ognef --default --prefersdark,
     light,
-    dark --prefersdark;
+    dark;
+}
+
+/*
+  Ognef Trust Atlas theme — dark space canvas, glowing violet/cyan nodes,
+  pink accent for warnings and human tags. Ported from the Ognef design
+  system; all colors are oklch so the graph canvas and the DOM agree.
+*/
+@plugin "daisyui/theme" {
+  name: "ognef";
+  color-scheme: dark;
+
+  --color-primary: oklch(0.66 0.22 295);
+  --color-primary-content: oklch(0.99 0.005 260);
+  --color-secondary: oklch(0.78 0.18 210);
+  --color-secondary-content: oklch(0.13 0.02 280);
+  --color-accent: oklch(0.74 0.2 350);
+  --color-accent-content: oklch(0.13 0.02 280);
+  --color-neutral: oklch(0.24 0.02 280);
+  --color-neutral-content: oklch(0.96 0.005 260);
+  --color-base-100: oklch(0.13 0.02 280);
+  --color-base-200: oklch(0.16 0.025 280);
+  --color-base-300: oklch(0.2 0.03 280);
+  --color-base-content: oklch(0.96 0.005 260);
+  --color-info: oklch(0.78 0.18 210);
+  --color-success: oklch(0.75 0.17 155);
+  --color-warning: oklch(0.82 0.17 80);
+  --color-error: oklch(0.65 0.24 25);
+
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --radius-selector: 0.5rem;
+
+  --tt-tailw: 6px;
+  --tt-bg: var(--color-base-300);
 }
 
 @plugin "daisyui/theme" {
@@ -117,4 +205,50 @@
 
 .link:hover {
   opacity: 80%;
+}
+
+/* ---------------------------------------------------------------------------
+   Ognef utilities. Ported from the Ognef design system so the atlas, scan,
+   verify, passports, sessions and payments surfaces render as designed.
+   --------------------------------------------------------------------------- */
+
+@utility panel {
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-box);
+  backdrop-filter: blur(10px);
+}
+
+@utility glow-primary {
+  box-shadow: var(--shadow-glow-primary);
+}
+
+@utility glow-cyan {
+  box-shadow: var(--shadow-glow-cyan);
+}
+
+@utility grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 20%, oklch(0.66 0.22 295 / 0.15), transparent 40%),
+    radial-gradient(circle at 80% 60%, oklch(0.78 0.18 210 / 0.12), transparent 45%),
+    linear-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.03) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    40px 40px,
+    40px 40px;
+  background-position:
+    0 0,
+    0 0,
+    -1px -1px,
+    -1px -1px;
+}
+
+[data-theme="ognef"] h1,
+[data-theme="ognef"] h2,
+[data-theme="ognef"] h3,
+[data-theme="ognef"] h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
